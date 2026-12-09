@@ -135,6 +135,12 @@ function setShotTarget(isMiss = false, animateTarget = true) {
 function syncDifficultyMode() {
   freeFormExperience.classList.toggle('is-scaffolded', isScaffoldedMode);
   rewardLayer.classList.toggle('is-scaffolded-shot', isScaffoldedMode);
+  progressHoops.forEach((hoop, index) => {
+    hoop.classList.toggle(
+      'is-scaffolded-target',
+      isScaffoldedMode && index === currentProblemIndex,
+    );
+  });
   questionType.textContent = isScaffoldedMode ? 'Scaffolded' : 'Free Form';
   questionSupport.textContent = isScaffoldedMode
     ? 'Work through this one step at a time.'
@@ -225,7 +231,9 @@ function hasFailedRound() {
 
 function hasSolvedEveryProblem() {
   return problemResults.every((result) => (
-    result === 'first-try' || result === 'late-correct'
+    result === 'first-try'
+    || result === 'late-correct'
+    || result === 'scaffolded-correct'
   ));
 }
 
@@ -320,6 +328,7 @@ function playMilestoneIntro() {
 function loadProblem(index) {
   const problem = problems[index];
   currentProblemIndex = index;
+  isScaffoldedMode = false;
   attemptCount = 0;
   awaitingNextProblem = false;
   answerInput.value = '';
@@ -399,19 +408,21 @@ answerForm.addEventListener('submit', (event) => {
   }
 
   feedbackMessage.textContent = '';
-  const isFirstTry = attemptCount === 1;
-  problemResults[currentProblemIndex] = isFirstTry ? 'first-try' : 'late-correct';
-  if (isFirstTry) {
+  const isFirstTryFreeForm = attemptCount === 1 && !isScaffoldedMode;
+  problemResults[currentProblemIndex] = isScaffoldedMode
+    ? 'scaffolded-correct'
+    : (isFirstTryFreeForm ? 'first-try' : 'late-correct');
+  if (isFirstTryFreeForm) {
     firstTrySolveCount += 1;
   }
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    playCorrectAnswerReward(isFirstTry);
+    playCorrectAnswerReward(isFirstTryFreeForm);
   } else {
-    const milestoneClass = isFirstTry
+    const milestoneClass = isFirstTryFreeForm
       ? scoringClasses[currentProblemIndex]
       : lateCorrectClasses[currentProblemIndex];
     progressTrack.classList.add(milestoneClass);
-    setPrimaryXpLabel(isFirstTry ? '+10 XP' : '+5 XP');
+    setPrimaryXpLabel(isFirstTryFreeForm ? '+10 XP' : '+5 XP');
     showStandardSuccess();
     syncPotentialHoops();
     finishCurrentProblem();
