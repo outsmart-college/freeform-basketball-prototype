@@ -256,7 +256,7 @@ button {
   transition: transform 520ms cubic-bezier(0.18, 1.18, 0.34, 1);
 }
 
-.free-form-experience.is-scaffolded .progress-rim-icon {
+.progress-hoop.is-scaffolded-target .progress-rim-icon {
   transform: scale(2);
 }
 
@@ -704,9 +704,11 @@ em {
   -webkit-text-stroke: 12px #fff;
 }
 
-.spare-ball-bonus {
+.spare-ball-bonus,
+.completion-bonus {
   position: absolute;
   z-index: 4;
+  display: none;
   top: 496px;
   left: 0;
   width: 100%;
@@ -724,7 +726,8 @@ em {
   transform: translateY(30px) scale(0.35) rotate(-3deg);
 }
 
-.spare-ball-bonus::before {
+.spare-ball-bonus::before,
+.completion-bonus::before {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -732,6 +735,10 @@ em {
   content: attr(data-label);
   paint-order: stroke fill;
   -webkit-text-stroke: 8px #fff;
+}
+
+.completion-bonus {
+  color: var(--yellow);
 }
 
 .epic-finale.is-visible .epic-finale-glow {
@@ -757,23 +764,43 @@ em {
 }
 
 .epic-finale.is-scaffolded-finale .epic-finale-glow,
+.epic-finale.is-failed-finale .epic-finale-glow,
 .epic-finale.is-scaffolded-finale .epic-rays,
+.epic-finale.is-failed-finale .epic-rays,
 .epic-finale.is-scaffolded-finale .epic-orb-art,
-.epic-finale.is-scaffolded-finale .spare-ball-bonus {
+.epic-finale.is-failed-finale .epic-orb-art,
+.epic-finale.is-scaffolded-finale .spare-ball-bonus,
+.epic-finale.is-failed-finale .spare-ball-bonus,
+.epic-finale.is-scaffolded-finale .completion-bonus,
+.epic-finale.is-failed-finale .completion-bonus {
   display: none;
 }
 
-.epic-finale.is-scaffolded-finale .epic-label {
+.epic-finale.is-scaffolded-finale .epic-label,
+.epic-finale.is-failed-finale .epic-label {
   top: 320px;
 }
 
-.epic-finale.is-visible.is-scaffolded-finale .epic-label {
+.epic-finale.is-failed-finale .epic-label {
+  color: var(--orange);
+  font-size: 3.2rem;
+}
+
+.epic-finale.is-visible.is-scaffolded-finale .epic-label,
+.epic-finale.is-visible.is-failed-finale .epic-label {
   animation: scaffolded-nice-pop 620ms
     cubic-bezier(0.18, 1.24, 0.34, 1) both;
 }
 
 .epic-finale.is-visible.has-spare-ball-bonus .spare-ball-bonus {
-  animation: spare-ball-bonus-pop 2500ms 1000ms
+  display: block;
+  animation: spare-ball-bonus-pop 1500ms 600ms
+    cubic-bezier(0.18, 1.08, 0.34, 1) both;
+}
+
+.epic-finale.is-visible.has-completion-bonus .completion-bonus {
+  display: block;
+  animation: completion-bonus-pop 1440ms 2100ms
     cubic-bezier(0.18, 1.08, 0.34, 1) both;
 }
 
@@ -1352,6 +1379,28 @@ em {
   }
 }
 
+@keyframes completion-bonus-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.35) rotate(-3deg);
+  }
+
+  12% {
+    opacity: 1;
+    transform: translateY(0) scale(1.12) rotate(1deg);
+  }
+
+  22%, 80% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-72px) scale(0.94) rotate(0deg);
+  }
+}
+
 /* Asset-based reward treatment. The older CSS-drawn study remains above so the
    two directions can be compared without changing the Learning App. */
 .reward-layer .reward-glow {
@@ -1885,6 +1934,24 @@ em {
 
   .reward-layer {
     display: none;
+  }
+
+  .epic-finale.is-visible .epic-label,
+  .epic-finale.is-visible.has-completion-bonus .completion-bonus {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+
+  .epic-finale.is-visible.has-spare-ball-bonus .spare-ball-bonus {
+    top: 512px;
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+
+  .epic-finale.is-visible.has-spare-ball-bonus .completion-bonus {
+    top: 552px;
   }
 }
 

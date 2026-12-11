@@ -93,7 +93,9 @@ let isScaffoldedMode = false;
 function hideEpicFinale() {
   epicFinale.classList.remove('is-visible');
   epicFinale.classList.remove('has-spare-ball-bonus');
+  epicFinale.classList.remove('has-completion-bonus');
   epicFinale.classList.remove('is-scaffolded-finale');
+  epicFinale.classList.remove('is-failed-finale');
   progressTrack.classList.remove('is-spare-ball-bonus');
   epicFinale.setAttribute('aria-hidden', 'true');
 }
@@ -135,6 +137,12 @@ function setShotTarget(isMiss = false, animateTarget = true) {
 function syncDifficultyMode() {
   freeFormExperience.classList.toggle('is-scaffolded', isScaffoldedMode);
   rewardLayer.classList.toggle('is-scaffolded-shot', isScaffoldedMode);
+  progressHoops.forEach((hoop, index) => {
+    hoop.classList.toggle(
+      'is-scaffolded-target',
+      isScaffoldedMode && index === currentProblemIndex,
+    );
+  });
   questionType.textContent = isScaffoldedMode ? 'Scaffolded' : 'Free Form';
   questionSupport.textContent = isScaffoldedMode
     ? 'Work through this one step at a time.'
@@ -159,15 +167,27 @@ function enterScaffoldedMode() {
 function showEpicFinale(showSpareBallBonus = false) {
   const showScaffoldedFinale = isScaffoldedMode;
   const showBonus = showSpareBallBonus && !showScaffoldedFinale;
+  const showCompletionBonus = showBonus;
 
   hideEpicFinale();
   epicLabel.textContent = showScaffoldedFinale ? 'Nice' : 'EPIC';
   epicLabel.dataset.label = epicLabel.textContent;
   epicFinale.classList.toggle('is-scaffolded-finale', showScaffoldedFinale);
   epicFinale.classList.toggle('has-spare-ball-bonus', showBonus);
+  epicFinale.classList.toggle('has-completion-bonus', showCompletionBonus);
   progressTrack.classList.toggle('is-spare-ball-bonus', showBonus);
   void epicFinale.offsetWidth;
   void progressTrack.offsetWidth;
+  epicFinale.setAttribute('aria-hidden', 'false');
+  epicFinale.classList.add('is-visible');
+}
+
+function showFailureFinale() {
+  hideEpicFinale();
+  epicLabel.textContent = 'Keep at it';
+  epicLabel.dataset.label = epicLabel.textContent;
+  epicFinale.classList.add('is-failed-finale');
+  void epicFinale.offsetWidth;
   epicFinale.setAttribute('aria-hidden', 'false');
   epicFinale.classList.add('is-visible');
 }
@@ -225,7 +245,9 @@ function hasFailedRound() {
 
 function hasSolvedEveryProblem() {
   return problemResults.every((result) => (
-    result === 'first-try' || result === 'late-correct'
+    result === 'first-try'
+    || result === 'late-correct'
+    || result === 'scaffolded-correct'
   ));
 }
 
@@ -238,6 +260,13 @@ function finishCurrentProblem() {
   if (roundComplete && !wonRound && !hasSolvedEveryProblem()) {
     clearProgressResults();
   }
+  if (
+    roundComplete
+    && !wonRound
+    && !epicFinale.classList.contains('is-visible')
+  ) {
+    showFailureFinale();
+  }
   awaitingNextProblem = true;
   checkButton.disabled = false;
   checkButton.textContent = roundComplete
@@ -247,6 +276,10 @@ function finishCurrentProblem() {
 
 function playCorrectAnswerReward(isFirstTry) {
   const completesRound = hasEarnedRoundGoal();
+  const completesScaffoldedRound = !completesRound
+    && isScaffoldedMode
+    && currentProblemIndex === problems.length - 1
+    && hasSolvedEveryProblem();
   const earnedSpareBallBonus = completesRound && currentProblemIndex === 1;
   const milestoneClass = isFirstTry
     ? scoringClasses[currentProblemIndex]
@@ -272,7 +305,7 @@ function playCorrectAnswerReward(isFirstTry) {
   rewardTimeout = window.setTimeout(() => {
     rewardLayer.classList.remove('is-playing');
     syncPotentialHoops();
-    if (completesRound) {
+    if (completesRound || completesScaffoldedRound) {
       showEpicFinale(earnedSpareBallBonus);
     }
     finishCurrentProblem();
@@ -320,6 +353,7 @@ function playMilestoneIntro() {
 function loadProblem(index) {
   const problem = problems[index];
   currentProblemIndex = index;
+  isScaffoldedMode = false;
   attemptCount = 0;
   awaitingNextProblem = false;
   answerInput.value = '';
@@ -399,21 +433,32 @@ answerForm.addEventListener('submit', (event) => {
   }
 
   feedbackMessage.textContent = '';
-  const isFirstTry = attemptCount === 1;
-  problemResults[currentProblemIndex] = isFirstTry ? 'first-try' : 'late-correct';
-  if (isFirstTry) {
+  const isFirstTryFreeForm = attemptCount === 1 && !isScaffoldedMode;
+  problemResults[currentProblemIndex] = isScaffoldedMode
+    ? 'scaffolded-correct'
+    : (isFirstTryFreeForm ? 'first-try' : 'late-correct');
+  if (isFirstTryFreeForm) {
     firstTrySolveCount += 1;
   }
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    playCorrectAnswerReward(isFirstTry);
+    playCorrectAnswerReward(isFirstTryFreeForm);
   } else {
-    const milestoneClass = isFirstTry
+    const milestoneClass = isFirstTryFreeForm
       ? scoringClasses[currentProblemIndex]
       : lateCorrectClasses[currentProblemIndex];
+    const completesRound = hasEarnedRoundGoal();
+    const completesScaffoldedRound = !completesRound
+      && isScaffoldedMode
+      && currentProblemIndex === problems.length - 1
+      && hasSolvedEveryProblem();
+    const earnedSpareBallBonus = completesRound && currentProblemIndex === 1;
     progressTrack.classList.add(milestoneClass);
-    setPrimaryXpLabel(isFirstTry ? '+10 XP' : '+5 XP');
+    setPrimaryXpLabel(isFirstTryFreeForm ? '+10 XP' : '+5 XP');
     showStandardSuccess();
     syncPotentialHoops();
+    if (completesRound || completesScaffoldedRound) {
+      showEpicFinale(earnedSpareBallBonus);
+    }
     finishCurrentProblem();
   }
 });
