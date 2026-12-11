@@ -93,6 +93,7 @@ let isScaffoldedMode = false;
 function hideEpicFinale() {
   epicFinale.classList.remove('is-visible');
   epicFinale.classList.remove('has-spare-ball-bonus');
+  epicFinale.classList.remove('has-completion-bonus');
   epicFinale.classList.remove('is-scaffolded-finale');
   progressTrack.classList.remove('is-spare-ball-bonus');
   epicFinale.setAttribute('aria-hidden', 'true');
@@ -165,12 +166,14 @@ function enterScaffoldedMode() {
 function showEpicFinale(showSpareBallBonus = false) {
   const showScaffoldedFinale = isScaffoldedMode;
   const showBonus = showSpareBallBonus && !showScaffoldedFinale;
+  const showCompletionBonus = showBonus;
 
   hideEpicFinale();
   epicLabel.textContent = showScaffoldedFinale ? 'Nice' : 'EPIC';
   epicLabel.dataset.label = epicLabel.textContent;
   epicFinale.classList.toggle('is-scaffolded-finale', showScaffoldedFinale);
   epicFinale.classList.toggle('has-spare-ball-bonus', showBonus);
+  epicFinale.classList.toggle('has-completion-bonus', showCompletionBonus);
   progressTrack.classList.toggle('is-spare-ball-bonus', showBonus);
   void epicFinale.offsetWidth;
   void progressTrack.offsetWidth;
@@ -255,6 +258,10 @@ function finishCurrentProblem() {
 
 function playCorrectAnswerReward(isFirstTry) {
   const completesRound = hasEarnedRoundGoal();
+  const completesScaffoldedRound = !completesRound
+    && isScaffoldedMode
+    && currentProblemIndex === problems.length - 1
+    && hasSolvedEveryProblem();
   const earnedSpareBallBonus = completesRound && currentProblemIndex === 1;
   const milestoneClass = isFirstTry
     ? scoringClasses[currentProblemIndex]
@@ -280,7 +287,7 @@ function playCorrectAnswerReward(isFirstTry) {
   rewardTimeout = window.setTimeout(() => {
     rewardLayer.classList.remove('is-playing');
     syncPotentialHoops();
-    if (completesRound) {
+    if (completesRound || completesScaffoldedRound) {
       showEpicFinale(earnedSpareBallBonus);
     }
     finishCurrentProblem();
@@ -421,10 +428,19 @@ answerForm.addEventListener('submit', (event) => {
     const milestoneClass = isFirstTryFreeForm
       ? scoringClasses[currentProblemIndex]
       : lateCorrectClasses[currentProblemIndex];
+    const completesRound = hasEarnedRoundGoal();
+    const completesScaffoldedRound = !completesRound
+      && isScaffoldedMode
+      && currentProblemIndex === problems.length - 1
+      && hasSolvedEveryProblem();
+    const earnedSpareBallBonus = completesRound && currentProblemIndex === 1;
     progressTrack.classList.add(milestoneClass);
     setPrimaryXpLabel(isFirstTryFreeForm ? '+10 XP' : '+5 XP');
     showStandardSuccess();
     syncPotentialHoops();
+    if (completesRound || completesScaffoldedRound) {
+      showEpicFinale(earnedSpareBallBonus);
+    }
     finishCurrentProblem();
   }
 });
