@@ -95,6 +95,7 @@ function hideEpicFinale() {
   epicFinale.classList.remove('has-spare-ball-bonus');
   epicFinale.classList.remove('has-completion-bonus');
   epicFinale.classList.remove('is-scaffolded-finale');
+  epicFinale.classList.remove('is-failed-finale');
   progressTrack.classList.remove('is-spare-ball-bonus');
   epicFinale.setAttribute('aria-hidden', 'true');
 }
@@ -181,6 +182,16 @@ function showEpicFinale(showSpareBallBonus = false) {
   epicFinale.classList.add('is-visible');
 }
 
+function showFailureFinale() {
+  hideEpicFinale();
+  epicLabel.textContent = 'Keep at it';
+  epicLabel.dataset.label = epicLabel.textContent;
+  epicFinale.classList.add('is-failed-finale');
+  void epicFinale.offsetWidth;
+  epicFinale.setAttribute('aria-hidden', 'false');
+  epicFinale.classList.add('is-visible');
+}
+
 function clearReward() {
   window.clearTimeout(rewardTimeout);
   window.clearTimeout(finalMissFadeTimeout);
@@ -248,6 +259,13 @@ function finishCurrentProblem() {
   roundComplete = wonRound || failedRound || usedFinalAttempt;
   if (roundComplete && !wonRound && !hasSolvedEveryProblem()) {
     clearProgressResults();
+  }
+  if (
+    roundComplete
+    && !wonRound
+    && !epicFinale.classList.contains('is-visible')
+  ) {
+    showFailureFinale();
   }
   awaitingNextProblem = true;
   checkButton.disabled = false;
