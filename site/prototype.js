@@ -164,6 +164,12 @@ function enterScaffoldedMode() {
   syncDifficultyMode();
 }
 
+function resetCompletedScaffoldedTarget() {
+  if (isScaffoldedMode && currentProblemIndex === problems.length - 1) {
+    progressHoops[currentProblemIndex].classList.remove('is-scaffolded-target');
+  }
+}
+
 function showEpicFinale(showSpareBallBonus = false) {
   const showScaffoldedFinale = isScaffoldedMode;
   const showBonus = showSpareBallBonus && !showScaffoldedFinale;
@@ -304,6 +310,7 @@ function playCorrectAnswerReward(isFirstTry) {
 
   rewardTimeout = window.setTimeout(() => {
     rewardLayer.classList.remove('is-playing');
+    resetCompletedScaffoldedTarget();
     syncPotentialHoops();
     if (completesRound || completesScaffoldedRound) {
       showEpicFinale(earnedSpareBallBonus);
@@ -331,6 +338,7 @@ function playWrongAnswerReward(isFinalAttempt) {
   rewardTimeout = window.setTimeout(() => {
     rewardLayer.classList.remove('is-missed');
     if (isFinalAttempt) {
+      resetCompletedScaffoldedTarget();
       finishCurrentProblem();
     } else {
       checkButton.disabled = false;
@@ -455,6 +463,7 @@ answerForm.addEventListener('submit', (event) => {
     progressTrack.classList.add(milestoneClass);
     setPrimaryXpLabel(isFirstTryFreeForm ? '+10 XP' : '+5 XP');
     showStandardSuccess();
+    resetCompletedScaffoldedTarget();
     syncPotentialHoops();
     if (completesRound || completesScaffoldedRound) {
       showEpicFinale(earnedSpareBallBonus);

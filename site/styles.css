@@ -9,6 +9,14 @@
   --yellow: #ffd429;
   --green: #10a83e;
   --muted: #746d66;
+  --shot-duration: 1200ms;
+  --missed-shot-duration: 1500ms;
+  --shot-impact-delay: 600ms;
+  --missed-shot-impact-delay: 750ms;
+  --shot-feedback-delay: 660ms;
+  --shot-milestone-delay: 767ms;
+  --shot-connector-delay: 907ms;
+  --spare-ball-trigger-delay: 600ms;
 }
 
 * {
@@ -316,7 +324,7 @@ button {
 .progress-track.is-scoring-third .progress-hoop:nth-child(5) {
   --hoop-opacity: 1;
 
-  animation: basketball-milestone-score 760ms 1150ms
+  animation: basketball-milestone-score 760ms var(--shot-milestone-delay)
     cubic-bezier(0.2, 0.88, 0.28, 1.18) forwards;
 }
 
@@ -325,33 +333,33 @@ button {
 .progress-track.is-late-correct-third .progress-hoop:nth-child(5) {
   --hoop-opacity: 1;
 
-  animation: basketball-milestone-late-correct 760ms 1150ms
+  animation: basketball-milestone-late-correct 760ms var(--shot-milestone-delay)
     cubic-bezier(0.2, 0.88, 0.28, 1.18) forwards;
 }
 
 .progress-track.is-spare-ball-bonus .progress-hoop:nth-child(5) {
   --hoop-opacity: 1;
 
-  animation: basketball-milestone-score 760ms 1000ms
+  animation: basketball-milestone-score 760ms var(--spare-ball-trigger-delay)
     cubic-bezier(0.2, 0.88, 0.28, 1.18) forwards;
 }
 
 .progress-track.is-scoring .progress-connector-one::after,
 .progress-track.is-late-correct-first .progress-connector-one::after {
-  animation: progress-connector-fill 620ms 1360ms ease-out forwards;
+  animation: progress-connector-fill 620ms var(--shot-connector-delay) ease-out forwards;
 }
 
 .progress-track.is-scoring-second .progress-connector-two::after,
 .progress-track.is-late-correct-second .progress-connector-two::after {
-  animation: progress-connector-fill 620ms 1360ms ease-out forwards;
+  animation: progress-connector-fill 620ms var(--shot-connector-delay) ease-out forwards;
 }
 
 .progress-hoop.is-shot-target .progress-hoop-art {
-  animation: target-hoop-swivel 620ms 900ms ease-in-out both;
+  animation: target-hoop-swivel 620ms var(--shot-impact-delay) ease-in-out both;
 }
 
 .progress-hoop.is-shot-target.is-shot-miss .progress-hoop-art {
-  animation: target-hoop-rim-out 760ms 900ms ease-in-out both;
+  animation: target-hoop-rim-out 760ms var(--missed-shot-impact-delay) ease-in-out both;
 }
 
 .exercise-copy {
@@ -794,7 +802,7 @@ em {
 
 .epic-finale.is-visible.has-spare-ball-bonus .spare-ball-bonus {
   display: block;
-  animation: spare-ball-bonus-pop 1500ms 600ms
+  animation: spare-ball-bonus-pop 1500ms var(--spare-ball-trigger-delay)
     cubic-bezier(0.18, 1.08, 0.34, 1) both;
 }
 
@@ -1469,22 +1477,22 @@ em {
 .hands-ball-asset {
   position: absolute;
   z-index: 7;
-  top: 286px;
+  top: 301px;
   left: 50%;
-  width: 292px;
+  width: 267px;
   height: auto;
   filter: drop-shadow(0 15px 12px rgb(68 27 0 / 18%));
   transform: translateX(-50%);
-  transform-origin: 50% 68%;
-  transition: top 420ms cubic-bezier(0.18, 1.08, 0.34, 1);
+  transform-origin: 50% 44%;
+  will-change: opacity, transform;
 }
 
 .reward-layer.is-playing .hands-ball-asset {
-  animation: asset-hands-release 1800ms cubic-bezier(0.25, 0.8, 0.3, 1) both;
+  animation: asset-hands-release var(--shot-duration) linear both;
 }
 
 .reward-layer.is-missed .hands-ball-asset {
-  animation: asset-hands-release 1800ms cubic-bezier(0.25, 0.8, 0.3, 1) both;
+  animation: asset-hands-release var(--missed-shot-duration) linear both;
 }
 
 .flight-ball {
@@ -1501,10 +1509,7 @@ em {
   opacity: 0;
   filter: drop-shadow(0 11px 8px rgb(68 27 0 / 24%));
   transform: translateX(-50%) scale(0.84);
-}
-
-.reward-layer.is-scaffolded-shot .hands-ball-asset {
-  top: 105px;
+  will-change: top, left, opacity, transform;
 }
 
 .reward-layer.is-scaffolded-shot .flight-ball {
@@ -1513,13 +1518,16 @@ em {
   --ball-mid-top: -18px;
 }
 
+.reward-layer.is-scaffolded-shot .hands-ball-asset {
+  top: 120px;
+}
+
 .flight-ball img {
   position: absolute;
-  top: -8px;
+  top: -84px;
   left: 50%;
-  width: 182px;
+  width: 464px;
   height: auto;
-  clip-path: ellipse(39% 43% at 50% 43%);
   transform: translateX(-50%);
 }
 
@@ -1532,15 +1540,15 @@ em {
 }
 
 .reward-layer.is-playing .flight-ball-front {
-  animation: asset-ball-over-rim 1800ms cubic-bezier(0.24, 0.66, 0.28, 1) both;
+  animation: asset-ball-over-rim var(--shot-duration) linear both;
 }
 
 .reward-layer.is-playing .flight-ball-back {
-  animation: asset-ball-through-net 1800ms cubic-bezier(0.24, 0.66, 0.28, 1) both;
+  animation: asset-ball-through-net var(--shot-duration) linear both;
 }
 
 .reward-layer.is-missed .flight-ball-front {
-  animation: asset-ball-rim-miss 1900ms cubic-bezier(0.24, 0.66, 0.28, 1) both;
+  animation: asset-ball-rim-miss var(--missed-shot-duration) linear both;
 }
 
 .reward-layer.is-missed .flight-ball-back {
@@ -1583,11 +1591,11 @@ em {
 }
 
 .reward-layer.is-playing .xp-drift {
-  animation: xp-smooth-drift 1310ms 990ms cubic-bezier(0.2, 0.72, 0.32, 1) both;
+  animation: xp-smooth-drift 1310ms var(--shot-feedback-delay) cubic-bezier(0.2, 0.72, 0.32, 1) both;
 }
 
 .reward-layer.is-playing .xp-pop {
-  animation: xp-scale-pop 810ms 990ms cubic-bezier(0.18, 1.2, 0.38, 1) both;
+  animation: xp-scale-pop 810ms var(--shot-feedback-delay) cubic-bezier(0.18, 1.2, 0.38, 1) both;
 }
 
 .try-again-callout {
@@ -1708,7 +1716,7 @@ em {
 }
 
 .reward-layer.is-playing .asset-spark {
-  animation: asset-spark-pop 1800ms ease-out both;
+  animation: asset-spark-pop var(--shot-duration) ease-out both;
 }
 
 @keyframes asset-stage-pop {
@@ -1726,10 +1734,18 @@ em {
 }
 
 @keyframes asset-hands-release {
-  0%, 14% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
-  24% { opacity: 1; transform: translateX(-50%) translateY(-18px) scale(1.04); }
-  29% { opacity: 0; transform: translateX(-50%) translateY(-37px) scale(0.94); }
-  100% { opacity: 0; transform: translateX(-50%) translateY(-37px) scale(0.94); }
+  0%, 20% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  24% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-8px) scale(1.01);
+  }
+  27%, 100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-17px) scale(0.98);
+  }
 }
 
 @keyframes asset-ball-over-rim {
@@ -1749,25 +1765,25 @@ em {
     top: var(--ball-mid-top);
     left: var(--mid-target-left);
     opacity: 1;
-    transform: translateX(-50%) scale(0.67) rotate(205deg);
+    transform: translateX(-50%) scale(0.67) rotate(60deg);
   }
   57% {
     top: var(--target-top);
     left: var(--target-left);
     opacity: 1;
-    transform: translateX(-50%) scale(0.24) rotate(355deg);
+    transform: translateX(-50%) scale(0.24) rotate(105deg);
   }
   62% {
     top: calc(var(--target-top) + 13px);
     left: var(--target-left);
     opacity: 0;
-    transform: translateX(-50%) scale(0.22) rotate(415deg);
+    transform: translateX(-50%) scale(0.22) rotate(125deg);
   }
   100% {
     top: calc(var(--target-top) + 13px);
     left: var(--target-left);
     opacity: 0;
-    transform: translateX(-50%) scale(0.22) rotate(415deg);
+    transform: translateX(-50%) scale(0.22) rotate(125deg);
   }
 }
 
@@ -1776,25 +1792,25 @@ em {
     top: var(--target-top);
     left: var(--target-left);
     opacity: 0;
-    transform: translateX(-50%) scale(0.23) rotate(380deg);
+    transform: translateX(-50%) scale(0.23) rotate(112deg);
   }
   62% {
     top: calc(var(--target-top) + 12px);
     left: var(--target-left);
     opacity: 1;
-    transform: translateX(-50%) scale(0.22) rotate(415deg);
+    transform: translateX(-50%) scale(0.22) rotate(125deg);
   }
   70% {
     top: calc(var(--target-top) + 43px);
     left: var(--target-left);
     opacity: 1;
-    transform: translateX(-50%) scale(0.19) rotate(500deg);
+    transform: translateX(-50%) scale(0.19) rotate(155deg);
   }
   77%, 100% {
     top: calc(var(--target-top) + 69px);
     left: var(--target-left);
     opacity: 0;
-    transform: translateX(-50%) scale(0.16) rotate(590deg);
+    transform: translateX(-50%) scale(0.16) rotate(210deg);
   }
 }
 
@@ -1817,42 +1833,42 @@ em {
     top: var(--ball-mid-top);
     left: var(--mid-target-left);
     opacity: 1;
-    transform: translateX(-50%) scale(0.67) rotate(205deg);
+    transform: translateX(-50%) scale(0.67) rotate(60deg);
   }
 
   57% {
     top: var(--target-top);
     left: var(--target-left);
     opacity: 1;
-    transform: translateX(-50%) scale(0.24) rotate(365deg);
+    transform: translateX(-50%) scale(0.24) rotate(110deg);
   }
 
   63% {
     top: calc(var(--target-top) + 4px);
     left: calc(var(--target-left) + 5%);
     opacity: 1;
-    transform: translateX(-50%) scale(0.23) rotate(430deg);
+    transform: translateX(-50%) scale(0.23) rotate(135deg);
   }
 
   72% {
     top: calc(var(--target-top) - 38px);
     left: calc(var(--target-left) + 23%);
     opacity: 1;
-    transform: translateX(-50%) scale(0.21) rotate(540deg);
+    transform: translateX(-50%) scale(0.21) rotate(180deg);
   }
 
   86% {
     top: calc(var(--target-top) + 60px);
     left: 122%;
     opacity: 1;
-    transform: translateX(-50%) scale(0.17) rotate(760deg);
+    transform: translateX(-50%) scale(0.17) rotate(260deg);
   }
 
   100% {
     top: 318px;
     left: 150%;
     opacity: 0;
-    transform: translateX(-50%) scale(0.4) rotate(980deg);
+    transform: translateX(-50%) scale(0.4) rotate(340deg);
   }
 }
 
