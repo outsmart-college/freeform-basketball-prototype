@@ -10,7 +10,7 @@
     />
     <link rel="icon" type="image/png" href="./assets/basketball-ball.png" />
     <title>Free Form — First-Try Basketball Reward — Version B</title>
-    <link rel="stylesheet" href="./styles.css?v=hands-release-v1" />
+    <link rel="stylesheet" href="./styles.css?v=free-form-levels-v2" />
   </head>
   <body>
     <svg class="hoop-symbols" aria-hidden="true">
@@ -67,7 +67,7 @@
     <main class="prototype-shell">
       <section class="prototype-notes" aria-labelledby="prototype-title">
         <p class="eyebrow">Isolated concept prototype · Version B</p>
-        <h1 id="prototype-title">First-try swish</h1>
+        <h1 id="prototype-title">Free Form level 1</h1>
         <p>
           Earn two first-attempt Free Form solves across three problems to
           advance. Each problem allows three attempts. First-try Free Form
@@ -80,6 +80,22 @@
         <div class="prototype-controls">
           <button class="secondary-button" id="preview-reward" type="button">
             Preview reward
+          </button>
+          <button
+            class="level-switch-button is-active"
+            type="button"
+            data-free-form-level="1"
+            aria-pressed="true"
+          >
+            Free Form level 1
+          </button>
+          <button
+            class="level-switch-button"
+            type="button"
+            data-free-form-level="2"
+            aria-pressed="false"
+          >
+            Free Form level 2
           </button>
           <button class="text-button" id="reset-prototype" type="button">
             Reset question
@@ -253,6 +269,6 @@
       </section>
     </main>
 
-    <script src="./prototype.js?v=scaffolded-hoop-reset-v1"></script>
+    <script src="./prototype.js?v=free-form-levels-v2"></script>
   </body>
 </html>

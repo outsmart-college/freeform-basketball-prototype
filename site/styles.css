@@ -90,6 +90,7 @@ button {
 
 .prototype-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
   margin-top: 2rem;
@@ -108,6 +109,35 @@ button {
 .secondary-button:active {
   transform: translateY(3px);
   box-shadow: 0 2px 0 #b98e00;
+}
+
+.level-switch-button {
+  border: 2px solid rgb(255 255 255 / 72%);
+  border-radius: 999px;
+  padding: 0.72rem 1rem;
+  color: #fff;
+  background: rgb(255 255 255 / 8%);
+  font-weight: 900;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.level-switch-button:hover {
+  border-color: #fff;
+  background: rgb(255 255 255 / 14%);
+}
+
+.level-switch-button.is-active {
+  border-color: #fff;
+  color: var(--ink);
+  background: #fff;
+}
+
+.level-switch-button.is-active:hover {
+  background: #fff;
+}
+
+.level-switch-button:active {
+  transform: scale(0.96);
 }
 
 .text-button {
@@ -239,6 +269,11 @@ button {
   color: #aaa6a1;
 }
 
+.progress-track .progress-hoop:nth-child(5).is-potential {
+  animation: third-hoop-potential-enter 560ms
+    cubic-bezier(0.18, 1.2, 0.34, 1) both;
+}
+
 .progress-hoop-art {
   position: relative;
   display: block;
@@ -257,6 +292,15 @@ button {
   width: 58px;
   height: auto;
   overflow: visible;
+}
+
+.free-form-experience.is-level-two .progress-hoop-art {
+  width: 42px;
+  height: 37px;
+}
+
+.free-form-experience.is-level-two .progress-hoop-art svg {
+  width: 42px;
 }
 
 .progress-rim-icon {
@@ -1344,6 +1388,28 @@ em {
   100% {
     opacity: var(--hoop-opacity);
     transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes third-hoop-potential-enter {
+  0% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+
+  48% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+
+  72% {
+    opacity: 1;
+    transform: scale(0.95);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 

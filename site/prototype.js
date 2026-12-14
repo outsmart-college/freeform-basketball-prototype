@@ -12,7 +12,9 @@ const progressTrack = document.querySelector('.progress-track');
 const progressHoops = [...document.querySelectorAll('.progress-hoop')];
 const checkButton = document.querySelector('#check-answer');
 const previewButton = document.querySelector('#preview-reward');
+const levelSwitchButtons = [...document.querySelectorAll('[data-free-form-level]')];
 const resetButton = document.querySelector('#reset-prototype');
+const prototypeTitle = document.querySelector('#prototype-title');
 const epicFinale = document.querySelector('#epic-finale');
 const epicLabel = document.querySelector('.epic-label');
 const freeFormExperience = document.querySelector('#free-form-experience');
@@ -89,6 +91,7 @@ let rewardTimeout;
 let finalMissFadeTimeout;
 let potentialRevealTimeout;
 let isScaffoldedMode = false;
+let currentFreeFormLevel = 1;
 
 function hideEpicFinale() {
   epicFinale.classList.remove('is-visible');
@@ -113,11 +116,16 @@ function setShotTarget(isMiss = false, animateTarget = true) {
   rewardLayer.classList.add(rewardTargetClasses[currentProblemIndex]);
   const targetHoop = progressHoops[currentProblemIndex];
   const targetRect = targetHoop.getBoundingClientRect();
+  const targetRimRect = targetHoop
+    .querySelector('.progress-rim-icon')
+    .getBoundingClientRect();
   const layerRect = rewardLayer.getBoundingClientRect();
   const stageLeft = (layerRect.width / 2) - 180;
   const stageTop = (layerRect.height * 0.48) - 265;
   const targetLeft = targetRect.left + (targetRect.width / 2) - layerRect.left - stageLeft;
-  const targetRimY = targetRect.top + (targetRect.height * 0.66) - layerRect.top;
+  const targetRimY = targetRimRect.top
+    + (targetRimRect.height * 0.64)
+    - layerRect.top;
   const targetTop = targetRimY - stageTop - 84;
   const shotTravelRatio = isScaffoldedMode ? 0.82 : 0.54;
   const midTargetLeft = 180 + ((targetLeft - 180) * shotTravelRatio);
@@ -153,6 +161,26 @@ function syncDifficultyMode() {
   breakIntoStepsButton.innerHTML = isScaffoldedMode
     ? '<span aria-hidden="true">✓</span> Steps enabled'
     : '<span aria-hidden="true">↳</span> Break into steps';
+}
+
+function syncFreeFormLevel() {
+  const isLevelTwo = currentFreeFormLevel === 2;
+  const currentLevelName = `Free Form level ${currentFreeFormLevel}`;
+
+  freeFormExperience.classList.toggle('is-level-two', isLevelTwo);
+  prototypeTitle.textContent = currentLevelName;
+  document.title = `${currentLevelName} — Basketball Reward Prototype`;
+  levelSwitchButtons.forEach((button) => {
+    const isActive = Number(button.dataset.freeFormLevel) === currentFreeFormLevel;
+    button.classList.toggle('is-active', isActive);
+    button.setAttribute('aria-pressed', String(isActive));
+  });
+  progressTrack.setAttribute(
+    'aria-label',
+    isLevelTwo
+      ? 'Three smaller basketball hoop milestones for Free Form level 2. Solid grey backboards show available first-try success opportunities; faded grey backboards are inactive.'
+      : 'Three basketball hoop milestones for Free Form level 1. Solid grey backboards show available first-try success opportunities; faded grey backboards are inactive.',
+  );
 }
 
 function enterScaffoldedMode() {
@@ -475,6 +503,18 @@ answerForm.addEventListener('submit', (event) => {
 previewButton.addEventListener('click', () => {
   playCorrectAnswerReward(true);
 });
+levelSwitchButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    const selectedLevel = Number(button.dataset.freeFormLevel);
+    if (selectedLevel === currentFreeFormLevel) {
+      return;
+    }
+
+    currentFreeFormLevel = selectedLevel;
+    resetPrototype();
+    syncFreeFormLevel();
+  });
+});
 resetButton.addEventListener('click', resetPrototype);
 breakIntoStepsButton.addEventListener('click', enterScaffoldedMode);
 
@@ -485,4 +525,5 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
+syncFreeFormLevel();
 loadProblem(0);
